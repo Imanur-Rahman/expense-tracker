@@ -1,8 +1,12 @@
 import sqlite3
 
 
+def get_connection():
+    return sqlite3.connect("expenses.db")
+
+
 def init_db():
-    conn = sqlite3.connect("expenses.db")
+    conn = get_connection()
     conn.execute("""
     CREATE TABLE IF NOT EXISTS expenses (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -16,7 +20,7 @@ def init_db():
     conn.close()
 
 def add_expense(price, type_, date, note=None):
-    conn = sqlite3.connect("expenses.db")
+    conn = get_connection()
     conn.execute(
         "INSERT INTO expenses (price, type, date, note) VALUES (?, ?, ?, ?)",
         (price, type_, date, note)
@@ -34,13 +38,13 @@ def list_expenses(type_=None, limit=None):
     if limit is not None:
         query += " LIMIT ?"
         params.append(limit)
-    conn = sqlite3.connect("expenses.db")
+    conn = get_connection()
     rows = conn.execute(query, params).fetchall()
     conn.close()
     return rows
 
 def delete_expense(expense_id):
-    conn = sqlite3.connect("expenses.db")
+    conn = get_connection()
     cursor = conn.execute("DELETE FROM expenses WHERE id = ?", (expense_id,))
     conn.commit()
     deleted = cursor.rowcount == 1
@@ -48,7 +52,7 @@ def delete_expense(expense_id):
     return deleted
 
 def list_tables():
-    conn = sqlite3.connect("expenses.db")
+    conn = get_connection()
     rows = conn.execute(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
     ).fetchall()
