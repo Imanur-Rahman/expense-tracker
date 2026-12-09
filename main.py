@@ -10,11 +10,14 @@ sub = parser.add_subparsers(dest="command")
 add_p = sub.add_parser("add")
 add_l = sub.add_parser("list")
 add_d = sub.add_parser("delete")
+add_e = sub.add_parser("edit")
 sub.add_parser("tables")
 add_p.add_argument("price", type=float)
 add_p.add_argument("type")
 add_p.add_argument("--note")
 add_d.add_argument("expense_id", type=int)
+add_e.add_argument("expense_id", type=int)
+add_e.add_argument("price", type=float)
 
 db.init_db()
 
@@ -31,6 +34,12 @@ elif args.command == "list":
 elif args.command == "delete":
     if db.delete_expense(args.expense_id):
         print("Deleted")
+    else:
+        print("Not found")
+
+elif args.command == "edit":
+    if db.update_expense(args.expense_id, args.price):
+        print("Updated")
     else:
         print("Not found")
 
