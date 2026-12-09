@@ -16,6 +16,12 @@ def init_db():
         note TEXT
     )
     """)
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS categories (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL UNIQUE
+    )
+    """)
     conn.commit()
     conn.close()
 
@@ -58,6 +64,23 @@ def update_expense(expense_id, price):
     updated = cursor.rowcount == 1
     conn.close()
     return updated
+
+def add_category(name):
+    conn = get_connection()
+    try:
+        conn.execute("INSERT INTO categories (name) VALUES (?)", (name,))
+        conn.commit()
+        added = True
+    except sqlite3.IntegrityError:
+        added = False
+    conn.close()
+    return added
+
+def list_categories():
+    conn = get_connection()
+    rows = conn.execute("SELECT id, name FROM categories ORDER BY name").fetchall()
+    conn.close()
+    return rows
 
 def list_tables():
     conn = get_connection()
