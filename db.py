@@ -51,6 +51,14 @@ def delete_expense(expense_id):
     conn.close()
     return deleted
 
+def update_expense(expense_id, price):
+    conn = get_connection()
+    cursor = conn.execute("UPDATE expenses SET price = ? WHERE id = ?", (price, expense_id))
+    conn.commit()
+    updated = cursor.rowcount == 1
+    conn.close()
+    return updated
+
 def list_tables():
     conn = get_connection()
     rows = conn.execute(
